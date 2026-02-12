@@ -54,5 +54,25 @@ Then open http://localhost:5000
 ## Files
 
 - `app.py` - Flask web application
+- `fix_match_format.py` - CLI script for batch processing
+- `inspect_dates.py` - Debug tool to inspect date values/formats
 - `requirements.txt` - Python dependencies
 - `Dr. Will.jfif` - Logo image (optional)
+
+## CLI Usage
+
+```bash
+python fix_match_format.py <input_file.xlsx> [column]
+```
+
+Example:
+```bash
+python fix_match_format.py dates.xlsx A
+```
+
+## Debug Tool
+
+To inspect date values and formats in a file:
+```bash
+python inspect_dates.py <input_file.xlsx> [column]
+```

@@ -174,18 +174,30 @@ def index():
                         continue
                     
                     if isinstance(val, datetime):
-                        if val.month <= 12 and val.day > val.month:
-                            cell.value = datetime(val.year, val.day, val.month)
+                        fmt = cell.number_format or ''
+                        if 'dd/mm' in fmt.lower() or 'd/m' in fmt.lower():
+                            m, d = val.month, val.day
+                            cell.value = datetime(val.year, d, m)
                             fixed_count += 1
                         cell.number_format = 'mm/dd/yyyy'
                     
                     elif isinstance(val, str):
-                        mm = re.match(r'^(\d{1,2})/(\d{1,2})/(\d{4})$', val.strip())
-                        if mm:
-                            m, d, y = int(mm.group(1)), int(mm.group(2)), int(mm.group(3))
-                            cell.value = datetime(y, m, d)
-                            cell.number_format = 'mm/dd/yyyy'
-                            fixed_count += 1
+                        parts = val.strip().split('/')
+                        if len(parts) == 3:
+                            try:
+                                n1, n2, y = int(parts[0]), int(parts[1]), int(parts[2])
+                                if y < 100:
+                                    y = 2000 + y if y < 50 else 1900 + y
+                                if n1 <= 12 and n2 <= 12:
+                                    cell.value = datetime(y, n1, n2)
+                                elif n1 <= 12:
+                                    cell.value = datetime(y, n1, n2)
+                                else:
+                                    cell.value = datetime(y, n2, n1)
+                                cell.number_format = 'mm/dd/yyyy'
+                                fixed_count += 1
+                            except:
+                                pass
                 
                 output_filename = f'fixed_{filename}'
                 wb.save(output_filename)
